@@ -1,4 +1,4 @@
 fastapi
 uvicorn
 pandas
-pydanticpython3 -m uvicorn main:app --reload
+pydantic
