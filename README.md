@@ -505,7 +505,7 @@ October recorded the highest delivered revenue at ₹2,76,804.15, increasing by 
 
 **Chosen Cloud Provider: Amazon Web Services (AWS)**
 
-AWS was selected because it provides scalable and managed services for storage, scheduled data processing, API hosting, monitoring and security. Its pay-as-you-go pricing model makes it suitable for a small-to-medium business like QuickBite.
+AWS was selected because it provides scalable and managed services for storage, scheduled data processing, API hosting, monitoring and security. Its pay-as-you-go pricing model makes it suitable for a small-to-medium business like QuickBite. It is also a suitable choice for this India focused example as it offers regions such as Mumbai under ap-south-1.
 
 ### Architecture Components
 
@@ -543,19 +543,15 @@ To reduce costs, use S3 lifecycle policies to move older files to cheaper storag
 
 ## 6.1 Which AI tools did you use, and for what? Describe one time the AI gave a wrong or weak answer, and how you noticed.
 
-I primarily used ChatGPT as a learning and debugging assistant throughout the assignment. I used it to understand the requirements, review Python data-cleaning logic, troubleshoot FastAPI implementation, interpret analysis results and understand AWS architecture choices.
+I used ChatGPT as a support tool to review implementation choices, clarify edge cases, troubleshoot errors and improve the explanation of the work. I used it as an aid rather than treating generated code or analysis as automatically correct.
 
 One limitation I encountered was that an initially suggested project folder structure did not match my actual VS Code project structure. I noticed this by checking the file locations in VS Code and adjusted the file paths accordingly. This reinforced the importance of verifying AI-generated suggestions against the actual project rather than accepting them without testing.
 
 ## 6.2 What was the hardest part, and what was completely new to you? How did you learn it, and how long did it take?
 
-The most challenging part was building the FastAPI application and connecting it to the cleaned dataset. Understanding pagination, filtering, request validation and appropriate HTTP status codes required learning concepts beyond basic Python programming.
+I had prior hands-on experience with FastAPI and AWS, so neither was completely new to me. The assignment was an opportunity to apply that experience to a small end-to-end data workflow: serving cleaned CSV records through a validated API and mapping the processing and hosting requirements to appropriate AWS services.
 
-FastAPI was relatively new to me, so I learned through documentation, examples and hands-on implementation. I built the endpoints incrementally and tested them using Swagger UI, including successful requests and error scenarios.
-
-I also explored AWS cloud architecture and learned how services such as S3, Lambda, EventBridge and ECS can work together to automate data processing and host an API.
-
-I spent approximately **4–5 hours** working through the assignment, learning unfamiliar concepts, implementing the solution and testing the results.
+The more involved part was making the data-cleaning and analysis decisions explicit: handling inconsistent raw values, deciding which records to exclude, preserving unknown values, and ensuring the business interpretation accounted for different numbers of weekdays and weekend days. I worked through these by inspecting the data, implementing the cleaning steps, running the analysis and checking the outputs.
 
 ## 6.3 A colleague says your numbers don't match their Excel sheet. How would you investigate?
 
