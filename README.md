@@ -545,7 +545,7 @@ To reduce costs, use S3 lifecycle policies to move older files to cheaper storag
 
 I used ChatGPT as a support tool to review implementation choices, clarify edge cases, troubleshoot errors and improve the explanation of the work. I used it as an aid rather than treating generated code or analysis as automatically correct.
 
-One limitation I encountered was that an initially suggested project folder structure did not match my actual VS Code project structure. I noticed this by checking the file locations in VS Code and adjusted the file paths accordingly. This reinforced the importance of verifying AI-generated suggestions against the actual project rather than accepting them without testing.
+One important review point was the weekday-versus-weekend comparison. Looking only at total revenue makes weekdays appear stronger, but weekdays occur on more calendar days. I checked the number of weekdays and weekend days in 2025 and compared revenue per calendar day. This changed the business interpretation: weekends perform better on a per-day basis. It reinforced the need to validate analytical conclusions against the underlying denominator and business context.
 
 ## 6.2 What was the hardest part, and what was completely new to you? How did you learn it, and how long did it take?
 
