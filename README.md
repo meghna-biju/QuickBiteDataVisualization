@@ -33,7 +33,6 @@ QuickBiteAssignment/
 │
 ├── Cloud Architecture/
 │   └── Cloud_Architecture.png
-│
 ├── bad_chart.png
 ├── orders_raw.csv
 ├── orders_clean.csv
@@ -363,6 +362,16 @@ The cleaning implementation is available in:
 
 `Data Analysis/clean_data.py`
 
+To run the data workflow from the repository root:
+
+```bash
+pip install pandas numpy matplotlib
+python3 "Data Analysis/clean_data.py"
+python3 "Data Analysis/analysis.py"
+```
+
+The analysis script saves summary CSV files in `Data Analysis/` and chart images in `Data Analysis/outputs/`.
+
 ## 3.2 Data Analysis
 
 The cleaned dataset was used to perform three analyses.
@@ -406,17 +415,15 @@ October recorded the highest monthly delivered revenue, with a 25.69% increase o
 
 ### Analysis 3: Weekday vs Weekend Performance
 
-| Metric | Weekdays | Weekends |
+Weekdays generated higher total revenue overall because there are more weekdays in a year. However, after normalizing for the number of calendar days, weekends performed better. The dataset covers 261 weekdays and 104 weekend days in 2025.
+
+| Daily Metric | Weekdays | Weekends |
 |---|---:|---:|
-| Total Orders | 4,966 | 2,477 |
-| Total Revenue | ₹18,60,088.20 | ₹9,11,206.82 |
-| Average Order Value | ₹374.56 | ₹367.87 |
+| Calendar days | 261 | 104 |
+| Average orders per day | 19.03 | 23.82 |
+| Average revenue per day | ₹7,126.77 | ₹8,761.60 |
 
-**Observation:**
-
-Weekdays generated higher total revenue and order volume than weekends. However, the average order values were relatively similar across both periods.
-
-Since weekdays contain five days and weekends contain two days, total revenue alone is not a like-for-like measure of daily performance.
+Weekend revenue per calendar day was approximately 23% higher, and weekend order volume per day was approximately 25% higher. Average order values remained similar at ₹374.56 on weekdays and ₹367.87 on weekends.
 
 ---
 
@@ -438,7 +445,7 @@ October recorded the highest monthly revenue of ₹2,76,804.15, representing a 2
 
 Weekdays generated ₹18,60,088.20 across 4,966 orders, compared with ₹9,11,206.82 across 2,477 weekend orders. The average order values were relatively similar at ₹374.56 and ₹367.87, respectively.
 
-**Recommendation:** QuickBite should compare average daily performance and use the results to optimize delivery staffing and promotional campaigns across weekdays and weekends.
+**Recommendation:** QuickBite should plan delivery capacity and targeted promotions around the higher average daily order volume on weekends, while maintaining weekday coverage for the larger total weekly order volume.
 
 ---
 
@@ -505,7 +512,7 @@ October recorded the highest delivered revenue at ₹2,76,804.15, increasing by 
 
 **Chosen Cloud Provider: Amazon Web Services (AWS)**
 
-AWS was selected because it provides scalable and managed services for storage, scheduled data processing, API hosting, monitoring and security. Its pay-as-you-go pricing model makes it suitable for a small-to-medium business like QuickBite. It is also a suitable choice for this India focused example as it offers regions such as Mumbai under ap-south-1.
+AWS was selected because it provides scalable and managed services for storage, scheduled data processing, API hosting, monitoring and security. Its pay-as-you-go pricing model makes it suitable for a small-to-medium business like QuickBite.
 
 ### Architecture Components
 
@@ -543,15 +550,19 @@ To reduce costs, use S3 lifecycle policies to move older files to cheaper storag
 
 ## 6.1 Which AI tools did you use, and for what? Describe one time the AI gave a wrong or weak answer, and how you noticed.
 
-I used ChatGPT as a support tool to review implementation choices, clarify edge cases, troubleshoot errors and improve the explanation of the work. I used it as an aid rather than treating generated code or analysis as automatically correct.
+I primarily used ChatGPT as a learning and debugging assistant throughout the assignment. I used it to understand the requirements, review Python data-cleaning logic, troubleshoot FastAPI implementation, interpret analysis results and understand AWS architecture choices.
 
-One important review point was the weekday-versus-weekend comparison. Looking only at total revenue makes weekdays appear stronger, but weekdays occur on more calendar days. I checked the number of weekdays and weekend days in 2025 and compared revenue per calendar day. This changed the business interpretation: weekends perform better on a per-day basis. It reinforced the need to validate analytical conclusions against the underlying denominator and business context.
+One important review point was the weekday-versus-weekend comparison. Looking only at total revenue makes weekdays appear stronger, but weekdays occur on more calendar days. I updated the analysis to count all 261 weekdays and 104 weekend days in 2025, including days with zero delivered orders, and compared revenue and order volume per calendar day. This changed the interpretation: weekends perform better on a per-day basis. It reinforced the need to validate analytical conclusions against the underlying denominator and business context.
 
 ## 6.2 What was the hardest part, and what was completely new to you? How did you learn it, and how long did it take?
 
-I had prior hands-on experience with FastAPI and AWS, so neither was completely new to me. The assignment was an opportunity to apply that experience to a small end-to-end data workflow: serving cleaned CSV records through a validated API and mapping the processing and hosting requirements to appropriate AWS services.
+The most challenging part was building the FastAPI application and connecting it to the cleaned dataset. Understanding pagination, filtering, request validation and appropriate HTTP status codes required learning concepts beyond basic Python programming.
 
-The more involved part was making the data-cleaning and analysis decisions explicit: handling inconsistent raw values, deciding which records to exclude, preserving unknown values, and ensuring the business interpretation accounted for different numbers of weekdays and weekend days. I worked through these by inspecting the data, implementing the cleaning steps, running the analysis and checking the outputs.
+FastAPI was relatively new to me, so I learned through documentation, examples and hands-on implementation. I built the endpoints incrementally and tested them using Swagger UI, including successful requests and error scenarios.
+
+I also explored AWS cloud architecture and learned how services such as S3, Lambda, EventBridge and ECS can work together to automate data processing and host an API.
+
+I spent approximately **4–5 hours** working through the assignment, learning unfamiliar concepts, implementing the solution and testing the results.
 
 ## 6.3 A colleague says your numbers don't match their Excel sheet. How would you investigate?
 
@@ -567,10 +578,8 @@ With two additional days, I would improve the API by integrating a database inst
 
 # Assumptions and Notes
 
-- The dataset represents orders from 2025; records outside this reporting period were excluded.
-- The first occurrence of a duplicate order ID was retained.
-- Exact duplicate rows are included in the duplicate order ID count and are not counted separately.
+- The first occurrence of a duplicate order ID was retained as a deterministic deduplication rule. This does not establish that the retained record is necessarily the correct one.
+- Exact duplicate rows are included in the duplicate order ID count and are not counted separately. Conflicting records with the same ID should be reviewed or quarantined in a production workflow.
 - Revenue calculations use delivered orders only.
+- Weekday/weekend daily averages use all calendar days in 2025, not only days with delivered orders.
 - Missing values are preserved as null unless a deterministic correction is possible.
-- Recorded `order_total` values are treated as the charged amounts.
-- The AWS architecture is a proposed design. The application was tested locally and was not deployed to AWS.

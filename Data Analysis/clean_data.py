@@ -8,28 +8,26 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 RAW_FILE = BASE_DIR / "orders_raw.csv"
 CLEAN_FILE = BASE_DIR / "orders_clean.csv"
 
-
 def clean_phone(number):
     if pd.isna(number):
         return None
-
     number = str(number).strip()
-
-    if number.upper() in ["N/A", "NA", "NONE", "NULL", ""]:
+    if number.upper() in {"", "N/A", "NA", "NONE", "NULL", "NAN"}:
         return None
-
-    number = re.sub(r"[\s()\-]", "", number)
-
+    # Handle phone values serialized as floating-point numbers.
+    if re.fullmatch(r"\\d+\\.0", number):
+        number = number[:-2]
+    number = re.sub(r"[\\s()\\-]", "", number)
     if number.startswith("+91"):
         number = number[3:]
-    elif number.startswith("0"):
+    elif number.startswith("91") and len(number) == 12:
+        number = number[2:]
+    elif number.startswith("0") and len(number) == 11:
         number = number[1:]
 
-    if re.fullmatch(r"[0-9]{10}", number) and number != "0000000000":
+    if re.fullmatch(r"\\d{10}", number) and number != "0000000000":
         return number
-
     return None
-
 
 def clean_data():
 
