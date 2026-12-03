@@ -32,13 +32,22 @@ mom_growth = monthly_revenue.pct_change() * 100
 print("\nMONTH-OVER-MONTH GROWTH (%)")
 print(mom_growth.round(2))
 
-#WEEKEND VS WEEKDAY DIFF
-delivered["day_type"] = np.where(delivered["order_date"].dt.dayofweek >= 5,"Weekend", "Weekday")
-weekday_analysis = delivered.groupby("day_type").agg(total_orders=("order_id", "count"),total_revenue=("order_total", "sum"),average_order_value=("order_total", "mean"))
+# WEEKEND VS WEEKDAY
+delivered["day_type"] = np.where(delivered["order_date"].dt.dayofweek >= 5,"Weekend","Weekday")
+weekday_analysis = delivered.groupby("day_type").agg(
+    total_orders=("order_id", "count"),
+    total_revenue=("order_total", "sum"),
+    average_order_value=("order_total", "mean"))
+
+# Count ALL calendar days in 2025, including days with zero orders
+calendar = pd.date_range(start="2025-01-01",end="2025-12-31",freq="D")
+calendar_days = {"Weekday": sum(calendar.dayofweek < 5),"Weekend": sum(calendar.dayofweek >= 5)}
+
+# Calculate performance per calendar day
+weekday_analysis["calendar_days"] = pd.Series(calendar_days)
+weekday_analysis["avg_daily_revenue"] = (weekday_analysis["total_revenue"]/weekday_analysis["calendar_days"])
+weekday_analysis["avg_daily_orders"] = (weekday_analysis["total_orders"]/weekday_analysis["calendar_days"])
 print("\nWEEKDAY VS WEEKEND")
-days_count = delivered.groupby("day_type")["order_date"].nunique()
-weekday_analysis["avg_daily_revenue"] = ( weekday_analysis["total_revenue"] / days_count)
-weekday_analysis["avg_daily_orders"] = (weekday_analysis["total_orders"] / days_count)
 print(weekday_analysis.round(2))
 
 category_revenue.to_csv("category_revenue.csv")
@@ -47,10 +56,7 @@ weekday_analysis.to_csv("weekday_weekend.csv")
 
 plt.figure(figsize=(10, 6))
 
-top_5_categories.sort_values().plot(
-    kind="barh",
-    edgecolor="black"
-)
+top_5_categories.sort_values().plot(kind="barh",edgecolor="black")
 
 plt.title("Biryani & Rice and Pizza Lead QuickBite's Revenue")
 plt.xlabel("Delivered Revenue (₹)")
@@ -62,11 +68,7 @@ plt.show()
 
 plt.figure(figsize=(10, 6))
 
-monthly_revenue.plot(
-    kind="line",
-    marker="o",
-    linewidth=2
-)
+monthly_revenue.plot(kind="line",marker="o",linewidth=2)
 
 plt.title("October Records the Highest Monthly Revenue")
 plt.xlabel("Month (2025)")
